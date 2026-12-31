@@ -1,0 +1,269 @@
+<mxfile host="app.diagrams.net" modified="2026-12-27T10:22:00.000Z" agent="Antigravity-SSDD" version="24.7.17" type="device">
+  <diagram id="dfd-level1-v2" name="DFD Level 1 — Telehealth Platform">
+    <mxGraphModel dx="3150" dy="2000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3080" pageHeight="1940" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TITLE BANNER (LIGHT PASTEL + DARK TEXT) -->
+        <mxCell id="title-dfd" value="Cloud-Hosted Telehealth Platform — Data Flow Diagram (DFD Level 1)&#xa;5 External Actors (EXT-1..5) | 6 Processes (P1..P6) | 4 Data Stores (DS1..DS4) | 5 Trust Boundaries (TB-01..TB-05) | 22 Directed Flows (F1..F22)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#475569;strokeWidth=2;fontColor=#111827;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="2980" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- TRUST BOUNDARY CONTAINERS (220px OPEN CORRIDORS BETWEEN TB-01, TB-02, TB-03; OPEN SKY ABOVE TB-01 FOR F10) -->
+        <mxCell id="tb-01" value="TB-01: Untrusted Internet &#8596; Cloud Edge&#xa;(TLS 1.3, WAF, AAL2/AAL3, Rate Limits)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#dc2626;strokeWidth=3;dashed=1;dashPattern=10 6;verticalAlign=top;align=center;fontSize=12;fontStyle=1;fontColor=#111827;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="520" y="195" width="400" height="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-02" value="TB-02: Cloud Edge &#8596; Private Application Tier&#xa;(Private VPC, Verified JWT Claims, Server-Side ABAC)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=3;dashed=1;dashPattern=10 6;verticalAlign=top;align=center;fontSize=12;fontStyle=1;fontColor=#111827;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="195" width="480" height="1145" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-03" value="TB-03: Private App Tier &#8596; Isolated Data Tier&#xa;(Zero Internet Route, VPC Endpoints, KMS CMK, 6-Yr WORM)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fefce8;strokeColor=#b45309;strokeWidth=3;dashed=1;dashPattern=10 6;verticalAlign=top;align=center;fontSize=12;fontStyle=1;fontColor=#111827;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="1840" y="195" width="500" height="1145" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-04" value="TB-04: Cloud Platform &#8596; External Video Media Plane (AWS BAA, DTLS-SRTP AES-256, Ephemeral Join Tokens)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=3;dashed=1;dashPattern=10 6;verticalAlign=top;align=center;fontSize=12;fontStyle=1;fontColor=#111827;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="860" y="1450" width="840" height="310" as="geometry" />
+        </mxCell>
+        <mxCell id="tb-05" value="TB-05: Cloud Platform &#8596; External Pharmacy API&#xa;(mTLS / TLS 1.3 + ECDSA P-256 Signature)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fdf2f8;strokeColor=#be185d;strokeWidth=3;dashed=1;dashPattern=10 6;verticalAlign=top;align=center;fontSize=12;fontStyle=1;fontColor=#111827;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="2550" y="750" width="460" height="320" as="geometry" />
+        </mxCell>
+
+        <!-- EXTERNAL ENTITIES (LEFT COLUMN — UNTRUSTED INTERNET) -->
+        <mxCell id="ext-1" value="EXT-1&#xa;Patient&#xa;(Mobile App — iOS/Android)&#xa;[STKH-01 | NIST AAL2]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1e40af;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="275" width="250" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-2" value="EXT-2&#xa;Doctor / Emergency Clinician&#xa;(Doctor Web Portal SPA)&#xa;[STKH-02 | NIST AAL3]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1e40af;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="605" width="250" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-3" value="EXT-3&#xa;Privacy Officer /&#xa;Clinic IT Admin&#xa;[STKH-03 | NIST AAL3]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1e40af;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="945" width="250" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- EXTERNAL ENTITIES (EXTERNAL INTEGRATIONS) -->
+        <mxCell id="ext-4" value="EXT-4&#xa;Amazon Chime SDK&#xa;(External BAA Video Media Plane)&#xa;[DTLS-SRTP AES-256 | PSTN Fallback]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1d4ed8;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="1555" width="400" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="ext-5" value="EXT-5&#xa;External Pharmacy API&#xa;(FHIR / REST Fulfillment Partner)&#xa;[STKH-04 | mTLS + ECDSA Verify]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fce7f3;strokeColor=#be185d;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="2610" y="860" width="340" height="125" as="geometry" />
+        </mxCell>
+
+        <!-- PROCESSES: CLOUD EDGE (P1, P2) -->
+        <mxCell id="p1" value="P1&#xa;CloudFront / WAF &amp;&#xa;Amazon API Gateway&#xa;(Edge Mediation &amp; Schema)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#dc2626;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="580" y="475" width="280" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" value="P2&#xa;Identity &amp; Auth Service&#xa;(Amazon Cognito)&#xa;(AAL2 | AAL3 MFA | JWT)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#dc2626;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="580" y="925" width="280" height="160" as="geometry" />
+        </mxCell>
+
+        <!-- PROCESSES: PRIVATE APPLICATION TIER (P3, P4, P5, P6) -->
+        <mxCell id="p3" value="P3&#xa;Appointment &amp;&#xa;Notification Service&#xa;(Booking, Zero-ePHI Push)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ea580c;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1235" y="270" width="290" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="p4" value="P4&#xa;EHR &amp; Break-Glass&#xa;Override Service&#xa;(ABAC, WORM, &lt;60s Alert)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ea580c;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1235" y="535" width="290" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="p5" value="P5&#xa;e-Prescription Service&#xa;(Clark-Wilson TP)&#xa;(ECDSA P-256, Anti-Replay)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ea580c;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1235" y="830" width="290" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="p6" value="P6&#xa;Video Session Broker&#xa;Service&#xa;(Ephemeral Chime Tokens)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#ea580c;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1235" y="1115" width="290" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- DATA STORES: ISOLATED DATA TIER (DS1..DS4) -->
+        <mxCell id="ds1" value="DS1: RDS PostgreSQL (Multi-AZ)&#xa;Encrypted EHR, Appointments, Care-Team, e-Rx&#xa;[KMS CMK AES-256 | Sync Standby]" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=2.5;fontColor=#111827;fontSize=11.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1900" y="290" width="380" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="ds2" value="DS2: S3 ePHI Attachments Bucket&#xa;Malware-Scanned Lab &amp; Imaging PDFs&#xa;[VPC Gateway Endpoint | KMS CMK]" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=2.5;fontColor=#111827;fontSize=11.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1900" y="510" width="380" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="ds3" value="DS3: S3 Object Lock Audit Vault (WORM)&#xa;6-Year Compliance Mode HIPAA Audit Logs&#xa;[Hash-Chained | Non-Deletable]" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#fee2e2;strokeColor=#991b1b;strokeWidth=2.5;fontColor=#111827;fontSize=11.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1900" y="715" width="380" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="ds4" value="DS4: AWS KMS &amp; Secrets Manager&#xa;AES-256 CMKs | ECDSA P-256 Signing Key&#xa;[30-Day Secret Rotation | Admin Decrypt Deny]" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=2.5;fontColor=#111827;fontSize=11.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1900" y="1125" width="380" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- LEGEND -->
+        <mxCell id="dfd-legend" value="DFD Level 1 Legend:   [Blue/Pink Box] = External Entity (EXT-1..5)   |   [White Circle] = Process (P1..P6)   |   [Parallel-Bar Box] = Data Store (DS1..DS4)   |   [Dashed Frame] = Trust Boundary (TB-01..TB-05)   |   [F1..F22] = 100% OWASP Threat Dragon v2.6.2 Parity Flows" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#475569;strokeWidth=1.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1820" width="2980" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- DATA FLOWS F1..F22 (STAGGERED LABELS IN OPEN CORRIDORS, OPAQUE WHITE LABEL BACKGROUNDS) -->
+        <mxCell id="f1" value="F1: TLS 1.3 Auth/API" style="endArrow=classic;html=1;strokeColor=#1e40af;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="ext-1" target="p1">
+          <mxGeometry x="-0.25" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="420" y="332" />
+              <mxPoint x="420" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f2" value="F2: TLS 1.3 Clinician API" style="endArrow=classic;html=1;strokeColor=#1e40af;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="ext-2" target="p1">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="435" y="662" />
+              <mxPoint x="435" y="565" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f3" value="F3: TLS 1.3 Admin/Audit" style="endArrow=classic;html=1;strokeColor=#1e40af;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="ext-3" target="p1">
+          <mxGeometry x="-0.2" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="455" y="990" />
+              <mxPoint x="455" y="605" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f4" value="F4: OIDC Auth &amp; JWT" style="endArrow=classic;html=1;strokeColor=#dc2626;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="p1" target="p2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- TB-02 CORRIDOR (x = 920..1140, 220px WIDE — STAGGERED VERTICAL LANES) -->
+        <mxCell id="f5" value="F5: JWT -&gt; Appointment" style="endArrow=classic;html=1;strokeColor=#ea580c;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p1" target="p3">
+          <mxGeometry x="0.15" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="985" y="510" />
+              <mxPoint x="985" y="345" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f6" value="F6: JWT -&gt; EHR/Break-Glass" style="endArrow=classic;html=1;strokeColor=#ea580c;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p1" target="p4">
+          <mxGeometry x="0.0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1030" y="555" />
+              <mxPoint x="1030" y="600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f7" value="F7: JWT -&gt; e-Rx" style="endArrow=classic;html=1;strokeColor=#ea580c;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p1" target="p5">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1065" y="585" />
+              <mxPoint x="1065" y="905" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f8" value="F8: JWT -&gt; Video Broker" style="endArrow=classic;html=1;strokeColor=#ea580c;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p1" target="p6">
+          <mxGeometry x="0.3" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="960" y="610" />
+              <mxPoint x="960" y="1190" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f9" value="F9: Mint 30m BG JWT" style="endArrow=classic;html=1;strokeColor=#b91c1c;strokeWidth=2;dashed=1;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p4" target="p2">
+          <mxGeometry x="0.1" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1115" y="655" />
+              <mxPoint x="1115" y="1005" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- F10 ROUTED CLEANLY ABOVE TB-01 CONTAINER BOX (y=135 vs TB-01 TOP y=195) -->
+        <mxCell id="f10" value="F10: Zero-ePHI Push/SMS Reminder" style="endArrow=classic;html=1;strokeColor=#0f766e;strokeWidth=2;dashed=1;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p3" target="ext-1">
+          <mxGeometry x="0.0" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1380" y="135" />
+              <mxPoint x="195" y="135" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f11" value="F11: &lt;60s SNS Privacy Officer Alert" style="endArrow=classic;html=1;strokeColor=#b91c1c;strokeWidth=2.5;dashed=1;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p4" target="ext-3">
+          <mxGeometry x="0.15" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1185" y="685" />
+              <mxPoint x="1185" y="1310" />
+              <mxPoint x="195" y="1310" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- TB-03 CORRIDOR (x = 1620..1840, 220px WIDE — STAGGERED LABELS) -->
+        <mxCell id="f12" value="F12: Param SQL (Schedule)" style="endArrow=classic;html=1;strokeColor=#b45309;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="p3" target="ds1">
+          <mxGeometry x="0.0" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f13" value="F13: Param SQL (ePHI/ABAC)" style="endArrow=classic;html=1;strokeColor=#b45309;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p4" target="ds1">
+          <mxGeometry x="-0.2" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1690" y="570" />
+              <mxPoint x="1690" y="385" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f14" value="F14: S3 VPCE (Lab PDFs)" style="endArrow=classic;html=1;strokeColor=#b45309;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p4" target="ds2">
+          <mxGeometry x="0.1" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1740" y="610" />
+              <mxPoint x="1740" y="568" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f15" value="F15: Sync WORM Audit (6-Yr)" style="endArrow=classic;html=1;strokeColor=#991b1b;strokeWidth=2.5;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p4" target="ds3">
+          <mxGeometry x="0.2" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1775" y="645" />
+              <mxPoint x="1775" y="772" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f16" value="F16: Param SQL (e-Rx)" style="endArrow=classic;html=1;strokeColor=#b45309;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p5" target="ds1">
+          <mxGeometry x="-0.35" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1655" y="865" />
+              <mxPoint x="1655" y="395" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f17" value="F17: KMS ECDSA &amp; mTLS" style="endArrow=classic;html=1;strokeColor=#b45309;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p5" target="ds4">
+          <mxGeometry x="0.15" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1715" y="950" />
+              <mxPoint x="1715" y="1165" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f18" value="F18: KMS CMK &amp; Secrets" style="endArrow=classic;html=1;strokeColor=#b45309;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p4" target="ds4">
+          <mxGeometry x="0.35" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1805" y="670" />
+              <mxPoint x="1805" y="1210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- TB-04 VIDEO FLOWS (F20 & F21 SEPARATED VERTICALLY BY 85px AND HORIZONTALLY STAGGERED) -->
+        <mxCell id="f19" value="F19: TLS 1.3 Chime Tokens" style="endArrow=classic;html=1;strokeColor=#2563eb;strokeWidth=2.5;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="p6" target="ext-4">
+          <mxGeometry x="0.0" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f20" value="F20: Patient DTLS-SRTP (Tier-3 PSTN Fallback)" style="endArrow=classic;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="ext-1" target="ext-4">
+          <mxGeometry x="0.32" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="25" y="332" />
+              <mxPoint x="25" y="1675" />
+              <mxPoint x="950" y="1675" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f21" value="F21: Doctor DTLS-SRTP (Tier-3 PSTN Fallback)" style="endArrow=classic;html=1;strokeColor=#2563eb;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="ext-2" target="ext-4">
+          <mxGeometry x="0.05" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="145" y="1590" />
+              <mxPoint x="950" y="1590" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- TB-05 PHARMACY FLOW (ROUTES CLEANLY BETWEEN DS3 y=715..830 AND DS4 y=1125..1240 AT y=955) -->
+        <mxCell id="f22" value="F22: mTLS Signed e-Rx &amp; Dispense ACK" style="endArrow=classic;html=1;strokeColor=#be185d;strokeWidth=2.5;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="p5" target="ext-5">
+          <mxGeometry x="0.15" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1570" y="922" />
+              <mxPoint x="1570" y="955" />
+              <mxPoint x="2470" y="955" />
+              <mxPoint x="2470" y="922" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

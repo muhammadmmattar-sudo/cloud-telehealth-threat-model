@@ -1,0 +1,135 @@
+<mxfile host="app.diagrams.net" modified="2026-12-27T10:24:00.000Z" agent="Antigravity-SSDD" version="24.7.17" type="device">
+  <diagram id="attack-tree-ephi-v2" name="Attack Tree — Mass ePHI Exfiltration">
+    <mxGraphModel dx="2750" dy="1600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2650" pageHeight="1520" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TITLE BANNER (LIGHT PASTEL + DARK TEXT) -->
+        <mxCell id="at-title" value="Attack Tree: Unauthorized Mass Exfiltration of ePHI (&gt;= 500 Patient Records — HIPAA Breach Notification Threshold)&#xa;Explicit AND / OR Logic Gates with Architectural Cut-Off Controls [BLOCKED: REQ-xx]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#475569;strokeWidth=2;fontColor=#111827;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="2560" height="72" as="geometry" />
+        </mxCell>
+
+        <!-- ROOT GOAL (ONLY DARK FILL + WHITE TEXT PER NOTATION RULE) -->
+        <mxCell id="at-root" value="ROOT ATTACK GOAL&#xa;Unauthorized Mass Exfiltration of ePHI&#xa;(&gt;= 500 Patient Records)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7f1d1d;strokeColor=#450a0a;strokeWidth=3;fontColor=#ffffff;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="122" width="480" height="92" as="geometry" />
+        </mxCell>
+
+        <!-- ROOT OR GATE -->
+        <mxCell id="g-root-or" value="OR" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fef08a;strokeColor=#a16207;strokeWidth=2.5;fontColor=#111827;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1275" y="250" width="90" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- LEVEL 1: 4 MAJOR ATTACK VECTORS -->
+        <mxCell id="v1" value="Vector 1 (TB-01 / TB-02)&#xa;Compromise Clinician Portal&#xa;&amp; Harvest Multi-Patient EHR" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=2;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="160" y="375" width="380" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="v2" value="Vector 2 (TB-01 / TB-03)&#xa;Exploit Public API / Injection&#xa;to Dump RDS PostgreSQL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=2;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="800" y="375" width="360" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="v3" value="Vector 3 (TB-03)&#xa;Rogue IT / Cloud Admin&#xa;Data-Plane Exfiltration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=2;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1420" y="375" width="380" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="v4" value="Vector 4 (TB-04 / TB-05)&#xa;Abuse External Partner, Media&#xa;or Outbound Alert Channels" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#b91c1c;strokeWidth=2;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="2050" y="375" width="380" height="84" as="geometry" />
+        </mxCell>
+
+        <!-- LEVEL 2: LOGIC GATES FOR EACH VECTOR -->
+        <mxCell id="g-v1-and" value="AND" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fed7aa;strokeColor=#c2410c;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="305" y="498" width="90" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="g-v2-and" value="AND" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fed7aa;strokeColor=#c2410c;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="935" y="498" width="90" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="g-v3-and" value="AND" style="ellipse;whiteSpace=wrap;html=1;fillColor=#fed7aa;strokeColor=#c2410c;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1565" y="498" width="90" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="g-v4-or" value="OR" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fef08a;strokeColor=#a16207;strokeWidth=2.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="2195" y="498" width="90" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- VECTOR 1 CHILDREN -->
+        <mxCell id="l1a" value="1A: Hijack Clinician Portal&#xa;via AiTM Phishing / Token Theft&#xa;(TM-02 / MUC-02)&#xa;&#xa;[BLOCKED: REQ-02, REQ-03, REQ-07]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=2.5;fontColor=#111827;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="45" y="618" width="265" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="sub1b" value="1B: Bypass Single-Patient&#xa;Authorization Scope&#xa;to Extract &gt;= 500 Charts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffedd5;strokeColor=#c2410c;strokeWidth=2;fontColor=#111827;fontSize=11.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="360" y="635" width="260" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="g-1b-or" value="OR" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fef08a;strokeColor=#a16207;strokeWidth=2;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="772" width="80" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="l1b1" value="1B-i: Enumerate Unassigned&#xa;patient_id via BOLA / IDOR&#xa;(TM-06 / MUC-03)&#xa;&#xa;[BLOCKED: REQ-04, REQ-06, REQ-11]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=2.5;fontColor=#111827;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="155" y="885" width="275" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="l1b2" value="1B-ii: Loop Break-Glass Override&#xa;Across &gt;= 500 Patients&#xa;(TM-07, TM-08 / MUC-04)&#xa;&#xa;[BLOCKED: REQ-05, REQ-06, REQ-11]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=2.5;fontColor=#111827;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="490" y="885" width="275" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- VECTOR 2 CHILDREN -->
+        <mxCell id="l2a" value="2A: Bypass Edge WAF &amp;&#xa;OpenAPI Allowlist Schema&#xa;(TM-05 / MUC-07)&#xa;&#xa;[BLOCKED: REQ-12, REQ-13]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=2.5;fontColor=#111827;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="690" y="618" width="260" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="l2b" value="2B: Execute SQL Injection or&#xa;Malicious PDF Payload&#xa;(TM-11, TM-12 / MUC-07)&#xa;&#xa;[BLOCKED: REQ-12, REQ-09]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=2.5;fontColor=#111827;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="995" y="618" width="260" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- VECTOR 3 CHILDREN: STRICTLY 2 INPUTS TO AND GATE (3A AND 3B ONLY) -->
+        <mxCell id="l3a" value="3A: Copy RDS Snapshot or&#xa;S3 ePHI Bucket Directly&#xa;(TM-11, TM-14 / MUC-08)&#xa;&#xa;[BLOCKED: REQ-15]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=2.5;fontColor=#111827;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="618" width="275" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="l3b" value="3B: Bypass KMS CMK Decrypt&#xa;Using IT Admin Credentials&#xa;(TM-11, TM-14 / MUC-08)&#xa;&#xa;[BLOCKED: REQ-09, REQ-15]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=2.5;fontColor=#111827;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1635" y="618" width="275" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- DISTINCT POST-EXFILTRATION COVER-UP CALLOUT (CONNECTED VIA DASHED LINE FROM 3A, NOT THE AND GATE) -->
+        <mxCell id="callout-3c" value="Post-Exfiltration Cover-Up Blocked (TM-13 / REQ-11):&#xa;S3 Object Lock Compliance WORM prevents audit deletion&#xa;and alerts Privacy Officer (&lt;60s) on tamper attempt&#xa;[BLOCKED: REQ-11, REQ-06]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#1d4ed8;strokeWidth=2;dashed=1;dashPattern=8 4;fontColor=#111827;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="885" width="480" height="125" as="geometry" />
+        </mxCell>
+
+        <!-- VECTOR 4 CHILDREN -->
+        <mxCell id="l4a" value="4A: Spoof Pharmacy Endpoint&#xa;to Harvest Signed e-Rx&#xa;(TM-19, TM-20 / MUC-06)&#xa;&#xa;[BLOCKED: REQ-07, REQ-10, REQ-15]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=2.5;fontColor=#111827;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1980" y="618" width="275" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="l4b" value="4B: Scrape Logs, Push/SMS&#xa;Alerts or Chime Recordings&#xa;(TM-04, TM-17 / MUC-05, MUC-10)&#xa;&#xa;[BLOCKED: REQ-08, REQ-11, REQ-16]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;strokeWidth=2.5;fontColor=#111827;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="2300" y="618" width="275" height="140" as="geometry" />
+        </mxCell>
+
+        <!-- DEFENSE-IN-DEPTH SUMMARY & LEGEND -->
+        <mxCell id="at-legend" value="Attack Tree Cut-Set Verification:   Every exfiltration branch to Root Goal (&gt;= 500 ePHI records) is cut off by independent preventive controls ([BLOCKED: REQ-xx]).&#xa;[Yellow Diamond = OR Gate]  |  [Orange Oval = AND Gate]  |  [Green Leaf = Preventive Exfiltration Cut-Off]  |  [Dashed Blue Callout = Post-Exfiltration Non-Repudiation / WORM Control]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#475569;strokeWidth=1.5;fontColor=#111827;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1100" width="2560" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- EDGES (100% WITH labelBackgroundColor=#ffffff;fontColor=#111827;) -->
+        <mxCell id="ae-r-or" style="endArrow=classic;html=1;strokeColor=#7f1d1d;strokeWidth=2.5;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="at-root" target="g-root-or"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-or-v1" style="endArrow=classic;html=1;strokeColor=#b91c1c;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-root-or" target="v1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-or-v2" style="endArrow=classic;html=1;strokeColor=#b91c1c;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-root-or" target="v2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-or-v3" style="endArrow=classic;html=1;strokeColor=#b91c1c;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-root-or" target="v3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-or-v4" style="endArrow=classic;html=1;strokeColor=#b91c1c;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-root-or" target="v4"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="ae-v1-g" style="endArrow=classic;html=1;strokeColor=#c2410c;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="v1" target="g-v1-and"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-v2-g" style="endArrow=classic;html=1;strokeColor=#c2410c;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="v2" target="g-v2-and"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-v3-g" style="endArrow=classic;html=1;strokeColor=#c2410c;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="v3" target="g-v3-and"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-v4-g" style="endArrow=classic;html=1;strokeColor=#a16207;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="v4" target="g-v4-or"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="ae-g1-1a" style="endArrow=classic;html=1;strokeColor=#15803d;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-v1-and" target="l1a"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-g1-1b" style="endArrow=classic;html=1;strokeColor=#c2410c;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-v1-and" target="sub1b"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-1b-g" style="endArrow=classic;html=1;strokeColor=#a16207;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="sub1b" target="g-1b-or"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-g1b-1" style="endArrow=classic;html=1;strokeColor=#15803d;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-1b-or" target="l1b1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-g1b-2" style="endArrow=classic;html=1;strokeColor=#15803d;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-1b-or" target="l1b2"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="ae-g2-2a" style="endArrow=classic;html=1;strokeColor=#15803d;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-v2-and" target="l2a"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-g2-2b" style="endArrow=classic;html=1;strokeColor=#15803d;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-v2-and" target="l2b"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- VECTOR 3 AND GATE: EXACTLY 2 OUTGOING EDGES (l3a AND l3b ONLY) -->
+        <mxCell id="ae-g3-3a" style="endArrow=classic;html=1;strokeColor=#15803d;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-v3-and" target="l3a"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-g3-3b" style="endArrow=classic;html=1;strokeColor=#15803d;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-v3-and" target="l3b"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- DASHED NON-REPUDIATION CALLOUT CONNECTION FROM 3A (NOT FROM g-v3-and) -->
+        <mxCell id="ae-3a-3c" value="Post-Breach Cover-Up Attempt" style="endArrow=open;dashed=1;html=1;strokeColor=#1d4ed8;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="l3a" target="callout-3c"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="ae-g4-4a" style="endArrow=classic;html=1;strokeColor=#15803d;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-v4-or" target="l4a"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ae-g4-4b" style="endArrow=classic;html=1;strokeColor=#15803d;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1" source="g-v4-or" target="l4b"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

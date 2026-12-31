@@ -1,0 +1,3438 @@
+{
+  "version": "2.6.2",
+  "summary": {
+    "title": "Cloud-Hosted Telehealth Platform \u2014 Boundary-Level STRIDE Threat Model",
+    "owner": "@muhammadmmattar-sudo",
+    "description": "This threat model covers a cloud-hosted telehealth platform providing appointment scheduling, live video consultations, electronic health records (EHR), and digitally signed e-prescriptions through a Patient Mobile App, a Doctor Web Portal, and an Admin/Privacy Officer console. Built on a single-region Multi-AZ AWS reference architecture (CloudFront, WAF, API Gateway, Cognito, private microservices, isolated RDS PostgreSQL, S3 Object Lock WORM, KMS, and Secrets Manager), it integrates with Amazon Chime SDK under a HIPAA BAA and external pharmacy APIs via mutual TLS. The design addresses three core trade-offs: patient privacy versus emergency clinical access (Break-Glass overrides), high availability within a clinic budget of roughly $250\u2013$400/month, and elderly-friendly login versus strong authentication. Created in OWASP Threat Dragon v2.6.2, this STRIDE model assesses five trust boundaries (TB-01\u2013TB-05), five actors (EXT-1\u2013EXT-5), six processes (P1\u2013P6), four data stores (DS1\u2013DS4), and 22 data flows (F1\u2013F22), mapping 20 threats (TM-01\u2013TM-20) directly to the Risk Register (RISK-01\u2013RISK-20). Security requirements align with the HIPAA Security Rule (45 CFR Part 164 Subpart C), OWASP ASVS 5.0.0 (Level 2), NIST SP 800-63B-4, Saltzer & Schroeder principles, and the Clark-Wilson Integrity Model.",
+    "id": 0
+  },
+  "detail": {
+    "contributors": [
+      {
+        "name": "@Faizan0124"
+      },
+      {
+        "name": "@muneeburrehman32"
+      },
+      {
+        "name": "CS256 Security Architecture Team"
+      }
+    ],
+    "diagrams": [
+      {
+        "id": 0,
+        "title": "DFD Level 1 \u2014 Cloud-Hosted Telehealth Platform",
+        "diagramType": "STRIDE",
+        "placeholder": "DFD Level 1 STRIDE Model covering TB-01 through TB-05",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.6.2",
+        "cells": [
+          {
+            "position": {
+              "x": 380,
+              "y": 100
+            },
+            "size": {
+              "width": 380,
+              "height": 1040
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#dc2626"
+              },
+              "label": {
+                "text": "TB-01: Untrusted Internet <-> Cloud Edge"
+              },
+              "headerFill": {
+                "fill": "none"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": 1,
+            "id": "tb-01",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "TB-01: Untrusted Internet <-> Cloud Edge",
+              "description": "Perimeter boundary between untrusted public clients (EXT-1..EXT-3) and AWS Edge (P1 CloudFront/WAF/API Gateway, P2 Cognito). Enforces TLS 1.3, OWASP WAF, rate limits, NIST AAL2/AAL3 auth, and zero-ePHI outbound alerts.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "containedElements": [
+                "p1",
+                "p2"
+              ],
+              "crossingFlows": [
+                "f2",
+                "f3",
+                "f5",
+                "f6",
+                "f7",
+                "f8",
+                "f9",
+                "f1",
+                "f10",
+                "f11"
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 825,
+              "y": 100
+            },
+            "size": {
+              "width": 465,
+              "height": 1120
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#ea580c"
+              },
+              "label": {
+                "text": "TB-02: Cloud Edge <-> Private Application Tier"
+              },
+              "headerFill": {
+                "fill": "none"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": 1,
+            "id": "tb-02",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "TB-02: Cloud Edge <-> Private Application Tier",
+              "description": "VPC private subnet boundary separating API Gateway/Cognito from clinical microservices (P3 Appointment, P4 EHR/Break-Glass, P5 e-Prescription, P6 Video Broker). Enforces verified JWT context, RBAC/ABAC, and private VPC routing.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "containedElements": [
+                "p3",
+                "p4",
+                "p5",
+                "p6"
+              ],
+              "crossingFlows": [
+                "f5",
+                "f6",
+                "f7",
+                "f8",
+                "f9",
+                "f10",
+                "f11",
+                "f12",
+                "f13",
+                "f14",
+                "f15",
+                "f16",
+                "f17",
+                "f18",
+                "f19",
+                "f22"
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 1360,
+              "y": 100
+            },
+            "size": {
+              "width": 465,
+              "height": 1120
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#b45309"
+              },
+              "label": {
+                "text": "TB-03: Private App Tier <-> Isolated Data Tier"
+              },
+              "headerFill": {
+                "fill": "none"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": 1,
+            "id": "tb-03",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "TB-03: Private App Tier <-> Isolated Data Tier",
+              "description": "Zero-Internet-route isolated data boundary protecting DS1 (RDS Multi-AZ), DS2 (S3 ePHI), DS3 (S3 WORM Audit), and DS4 (KMS & Secrets Manager) via VPC Endpoints, KMS CMK policy SoD, and TLS 1.3.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "containedElements": [
+                "ds1",
+                "ds2",
+                "ds3",
+                "ds4"
+              ],
+              "crossingFlows": [
+                "f12",
+                "f13",
+                "f14",
+                "f15",
+                "f16",
+                "f17",
+                "f18"
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 640,
+              "y": 1270
+            },
+            "size": {
+              "width": 700,
+              "height": 250
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#2563eb"
+              },
+              "label": {
+                "text": "TB-04: Cloud Platform <-> External Video Media Plane"
+              },
+              "headerFill": {
+                "fill": "none"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": 1,
+            "id": "tb-04",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "TB-04: Cloud Platform <-> External Video Media Plane",
+              "description": "BAA-governed boundary to Amazon Chime SDK (EXT-4). Enforces ephemeral single-session join tokens, DTLS-SRTP AES-256 media encryption, zero unconsented recording, and Tier-3 audio/PSTN fallback.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "containedElements": [
+                "ext-4"
+              ],
+              "crossingFlows": [
+                "f19",
+                "f20",
+                "f21"
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 1890,
+              "y": 650
+            },
+            "size": {
+              "width": 430,
+              "height": 290
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#be185d"
+              },
+              "label": {
+                "text": "TB-05: Cloud Platform <-> External Pharmacy API"
+              },
+              "headerFill": {
+                "fill": "none"
+              }
+            },
+            "visible": true,
+            "shape": "trust-boundary-box",
+            "zIndex": 1,
+            "id": "tb-05",
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "TB-05: Cloud Platform <-> External Pharmacy API",
+              "description": "External B2B partner boundary between P5 (e-Prescription Service) and EXT-5 (External Pharmacy API). Enforces mTLS / TLS 1.3 with auto-rotated client certs, ECDSA P-256 signature verification, and anti-replay state locking.",
+              "isTrustBoundary": true,
+              "hasOpenThreats": false,
+              "containedElements": [
+                "ext-5"
+              ],
+              "crossingFlows": [
+                "f22"
+              ]
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F2: TLS 1.3 Clinician API",
+              "description": "Doctor Web Portal ingress over TB-01.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS / TLS 1.3",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-01"
+              ]
+            },
+            "labels": [
+              "F2: TLS 1.3 Clinician API"
+            ],
+            "id": "f2",
+            "source": {
+              "cell": "ext-2"
+            },
+            "target": {
+              "cell": "p1"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F3: TLS 1.3 Admin/Audit",
+              "description": "Privacy Officer & Clinic IT Admin ingress over TB-01.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS / TLS 1.3",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-01"
+              ]
+            },
+            "labels": [
+              "F3: TLS 1.3 Admin/Audit"
+            ],
+            "id": "f3",
+            "source": {
+              "cell": "ext-3"
+            },
+            "target": {
+              "cell": "p1"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#dc2626",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F4: OIDC Auth & JWT",
+              "description": "API Gateway authorizer & Cognito authentication delegation.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "TLS 1.3 / OIDC",
+              "threats": [],
+              "trustBoundaryIds": []
+            },
+            "labels": [
+              "F4: OIDC Auth & JWT"
+            ],
+            "id": "f4",
+            "source": {
+              "cell": "p1"
+            },
+            "target": {
+              "cell": "p2"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#ea580c",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F5: JWT -> Appointment",
+              "description": "Validated appointment requests crossing TB-02 into P3.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "Private VPC / TLS 1.3",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-01",
+                "tb-02"
+              ]
+            },
+            "labels": [
+              "F5: JWT -> Appointment"
+            ],
+            "id": "f5",
+            "source": {
+              "cell": "p1"
+            },
+            "target": {
+              "cell": "p3"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F6: JWT -> EHR/Break-Glass",
+              "description": "Validated EHR and Break-Glass override requests crossing TB-02 into P4.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "Private VPC / TLS 1.3",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-01",
+                "tb-02"
+              ]
+            },
+            "labels": [
+              "F6: JWT -> EHR/Break-Glass"
+            ],
+            "id": "f6",
+            "source": {
+              "cell": "p1"
+            },
+            "target": {
+              "cell": "p4"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F7: JWT -> e-Rx",
+              "description": "Validated clinician e-Prescription creation request crossing TB-02 into P5.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "Private VPC / TLS 1.3",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-01",
+                "tb-02"
+              ]
+            },
+            "labels": [
+              "F7: JWT -> e-Rx"
+            ],
+            "id": "f7",
+            "source": {
+              "cell": "p1"
+            },
+            "target": {
+              "cell": "p5"
+            },
+            "vertices": []
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#ea580c",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F8: JWT -> Video Broker",
+              "description": "Authenticated consultation join requests crossing TB-02 into P6.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "Private VPC / TLS 1.3",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-01",
+                "tb-02"
+              ]
+            },
+            "labels": [
+              "F8: JWT -> Video Broker"
+            ],
+            "id": "f8",
+            "source": {
+              "cell": "p1"
+            },
+            "target": {
+              "cell": "p6"
+            },
+            "vertices": [
+              {
+                "x": 785,
+                "y": 745
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F9: Mint 30m BG JWT",
+              "description": "Internal IAM-authenticated request from P4 to Cognito (P2) to mint a 30-min read-only single-patient Break-Glass JWT after WORM ACK.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "Internal TLS 1.3 / IAM SigV4",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-01",
+                "tb-02"
+              ]
+            },
+            "labels": [
+              "F9: Mint 30m BG JWT"
+            ],
+            "id": "f9",
+            "source": {
+              "cell": "p4"
+            },
+            "target": {
+              "cell": "p2"
+            },
+            "vertices": [
+              {
+                "x": 825,
+                "y": 665
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F10: Zero-ePHI Push/SMS",
+              "description": "Generic outbound appointment reminder to Patient Mobile App over TB-01.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "TLS 1.3 Push / SMS",
+              "threats": [
+                {
+                  "id": "TM-04",
+                  "number": 4,
+                  "title": "TM-04: ePHI Disclosure via Push/SMS Notifications or Lock-Screen Previews",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "Trust Boundary: TB-01 | Inherent L=4, I=3, Score=12 (High) | Linked MUC-10. Sensitive specialty, diagnosis, or prescription details leak through unencrypted SMS/push relays or mobile lock-screen notifications.",
+                  "mitigation": "REQ-16, REQ-07: Enforce strictly generic zero-ePHI notification templates ('You have a new secure alert'), disable OS screenshot/plaintext caching on ePHI screens, and require TLS 1.3 for in-app retrieval.",
+                  "modelType": "STRIDE",
+                  "score": "4x3=12",
+                  "new": false
+                }
+              ],
+              "trustBoundaryIds": [
+                "tb-01",
+                "tb-02"
+              ]
+            },
+            "labels": [
+              "F10: Zero-ePHI Push/SMS"
+            ],
+            "id": "f10",
+            "source": {
+              "cell": "p3"
+            },
+            "target": {
+              "cell": "ext-1"
+            },
+            "vertices": [
+              {
+                "x": 600,
+                "y": 170
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#b91c1c",
+                "strokeWidth": 2,
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "strokeDasharray": "5 5"
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F11: <60s SNS PO Alert",
+              "description": "Real-time <60s Privacy Officer alert on every Break-Glass event or authorization anomaly.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "TLS 1.3 SNS",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-01",
+                "tb-02"
+              ]
+            },
+            "labels": [
+              "F11: <60s SNS PO Alert"
+            ],
+            "id": "f11",
+            "source": {
+              "cell": "p4"
+            },
+            "target": {
+              "cell": "ext-3"
+            },
+            "vertices": [
+              {
+                "x": 790,
+                "y": 635
+              },
+              {
+                "x": 340,
+                "y": 730
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#b45309",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F12: Param SQL (Schedule)",
+              "description": "Appointment & care-team link persistence crossing TB-03 into DS1.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "TLS 1.3 / PostgreSQL",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-02",
+                "tb-03"
+              ]
+            },
+            "labels": [
+              "F12: Param SQL (Schedule)"
+            ],
+            "id": "f12",
+            "source": {
+              "cell": "p3"
+            },
+            "target": {
+              "cell": "ds1"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F13: Param SQL (ePHI/ABAC)",
+              "description": "Longitudinal EHR read/write and ABAC care-team verification crossing TB-03 into DS1.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "TLS 1.3 / PostgreSQL",
+              "threats": [
+                {
+                  "id": "TM-15",
+                  "number": 15,
+                  "title": "TM-15: Single Availability Zone Outage Disrupting Tier 1 EHR Access",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "Trust Boundary: TB-03 | Inherent L=2, I=4, Score=8 (Medium) | Linked MUC-09, CR-02. Hardware, power, or network failure in a single AWS Availability Zone could halt RDS EHR queries and emergency Break-Glass lookups.",
+                  "mitigation": "REQ-14 (ADR-05): Deploy Single-Region Multi-AZ RDS PostgreSQL with synchronous standby (<=60s automatic failover) and Multi-AZ serverless compute achieving 99.9% Tier 1 SLA, RTO <=15 min, RPO <=5 min within $250-$400/mo budget.",
+                  "modelType": "STRIDE",
+                  "score": "2x4=8",
+                  "new": false
+                }
+              ],
+              "trustBoundaryIds": [
+                "tb-02",
+                "tb-03"
+              ]
+            },
+            "labels": [
+              "F13: Param SQL (ePHI/ABAC)"
+            ],
+            "id": "f13",
+            "source": {
+              "cell": "p4"
+            },
+            "target": {
+              "cell": "ds1"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#b45309",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F14: S3 VPCE (Lab PDFs)",
+              "description": "Encrypted lab and imaging PDF storage crossing TB-03 via S3 VPC Gateway Endpoint.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "TLS 1.3 / S3 VPC Endpoint",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-02",
+                "tb-03"
+              ]
+            },
+            "labels": [
+              "F14: S3 VPCE (Lab PDFs)"
+            ],
+            "id": "f14",
+            "source": {
+              "cell": "p4"
+            },
+            "target": {
+              "cell": "ds2"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#991b1b",
+                "strokeWidth": 2,
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F15: Sync WORM Audit",
+              "description": "Fail-closed synchronous write of hash-chained EHR, Break-Glass, and e-Rx audit records into S3 WORM.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "TLS 1.3 / S3 VPC Endpoint",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-02",
+                "tb-03"
+              ]
+            },
+            "labels": [
+              "F15: Sync WORM Audit"
+            ],
+            "id": "f15",
+            "source": {
+              "cell": "p4"
+            },
+            "target": {
+              "cell": "ds3"
+            },
+            "vertices": [
+              {
+                "x": 1300,
+                "y": 565
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#b45309",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F16: Param SQL (e-Rx)",
+              "description": "Clark-Wilson e-Prescription state machine (DRAFT->SIGNED->DISPENSED) persistence into DS1.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "TLS 1.3 / PostgreSQL",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-02",
+                "tb-03"
+              ]
+            },
+            "labels": [
+              "F16: Param SQL (e-Rx)"
+            ],
+            "id": "f16",
+            "source": {
+              "cell": "p5"
+            },
+            "target": {
+              "cell": "ds1"
+            },
+            "vertices": [
+              {
+                "x": 1275,
+                "y": 510
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#b45309",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F17: KMS ECDSA & mTLS",
+              "description": "Asymmetric e-Prescription signing and Pharmacy mTLS client cert retrieval via VPC Interface Endpoint.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "TLS 1.3 / PrivateLink",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-02",
+                "tb-03"
+              ]
+            },
+            "labels": [
+              "F17: KMS ECDSA & mTLS"
+            ],
+            "id": "f17",
+            "source": {
+              "cell": "p5"
+            },
+            "target": {
+              "cell": "ds4"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#b45309",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F18: KMS CMK & Secrets",
+              "description": "KMS CMK envelope encryption/decryption and rotated RDS credential retrieval via VPC Interface Endpoint.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "TLS 1.3 / PrivateLink",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-02",
+                "tb-03"
+              ]
+            },
+            "labels": [
+              "F18: KMS CMK & Secrets"
+            ],
+            "id": "f18",
+            "source": {
+              "cell": "p4"
+            },
+            "target": {
+              "cell": "ds4"
+            },
+            "vertices": [
+              {
+                "x": 1320,
+                "y": 765
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F19: TLS 1.3 Chime Tokens",
+              "description": "Ephemeral Chime consultation room creation and single-session join-token minting over TB-04.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": false,
+              "protocol": "HTTPS / TLS 1.3 (AWS BAA)",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-02",
+                "tb-04"
+              ]
+            },
+            "labels": [
+              "F19: TLS 1.3 Chime Tokens"
+            ],
+            "id": "f19",
+            "source": {
+              "cell": "p6"
+            },
+            "target": {
+              "cell": "ext-4"
+            }
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F20: Patient DTLS-SRTP",
+              "description": "Patient live encrypted video/audio consultation stream to Amazon Chime SDK over TB-04.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "DTLS-SRTP (AES-256)",
+              "threats": [
+                {
+                  "id": "TM-17",
+                  "number": 17,
+                  "title": "TM-17: Consultation Media Eavesdropping or Unconsented Cloud Recording",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "Trust Boundary: TB-04 | Inherent L=2, I=4, Score=8 (Medium) | Linked MUC-05, MUC-10. Passive network eavesdropper intercepts consultation audio/video or misconfigured media pipeline persists unconsented clinical recordings.",
+                  "mitigation": "REQ-07, REQ-08, REQ-16: Enforce DTLS-SRTP (AES-256) encrypted media and TLS 1.3 signaling on HIPAA BAA-covered Amazon Chime SDK with server-side recording explicitly disabled by default.",
+                  "modelType": "STRIDE",
+                  "score": "2x4=8",
+                  "new": false
+                }
+              ],
+              "trustBoundaryIds": [
+                "tb-04"
+              ]
+            },
+            "labels": [
+              "F20: Patient DTLS-SRTP"
+            ],
+            "id": "f20",
+            "source": {
+              "cell": "ext-1"
+            },
+            "target": {
+              "cell": "ext-4"
+            },
+            "vertices": [
+              {
+                "x": 110,
+                "y": 440
+              },
+              {
+                "x": 90,
+                "y": 1240
+              },
+              {
+                "x": 230,
+                "y": 1320
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#2563eb",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                }
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F21: Doctor DTLS-SRTP",
+              "description": "Doctor live encrypted video/audio consultation stream to Amazon Chime SDK over TB-04.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "DTLS-SRTP (AES-256)",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-04"
+              ]
+            },
+            "labels": [
+              "F21: Doctor DTLS-SRTP"
+            ],
+            "id": "f21",
+            "source": {
+              "cell": "ext-2"
+            },
+            "target": {
+              "cell": "ext-4"
+            },
+            "vertices": [
+              {
+                "x": 130,
+                "y": 930
+              },
+              {
+                "x": 290,
+                "y": 1345
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F22: mTLS Signed e-Rx",
+              "description": "Clark-Wilson signed e-Prescription dispatch over TB-05 to External Pharmacy API.",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "mTLS / TLS 1.3",
+              "threats": [
+                {
+                  "id": "TM-19",
+                  "number": 19,
+                  "title": "TM-19: In-Transit e-Prescription Dosage Tampering or Replay Dispensing",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Trust Boundary: TB-05 | Inherent L=3, I=5, Score=15 (High) | Linked MUC-06. Attacker alters drug/dosage/quantity fields in transit or replays a valid signed e-Prescription across multiple pharmacies for duplicate controlled-substance fills.",
+                  "mitigation": "REQ-10, REQ-07: Clark-Wilson KMS ECDSA P-256 digital signature over canonical payload + monotonic UUID/nonce verified by pharmacy; strict single-transition state lock (DRAFT->SIGNED->DISPENSED) rejects replays with HTTP 409.",
+                  "modelType": "STRIDE",
+                  "score": "3x5=15",
+                  "new": false
+                }
+              ],
+              "trustBoundaryIds": [
+                "tb-02",
+                "tb-05"
+              ]
+            },
+            "labels": [
+              "F22: mTLS Signed e-Rx"
+            ],
+            "id": "f22",
+            "source": {
+              "cell": "p5"
+            },
+            "target": {
+              "cell": "ext-5"
+            },
+            "vertices": [
+              {
+                "x": 1350,
+                "y": 845
+              },
+              {
+                "x": 1825,
+                "y": 845
+              }
+            ]
+          },
+          {
+            "shape": "flow",
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "targetMarker": {
+                  "name": "block",
+                  "size": 8
+                },
+                "sourceMarker": {
+                  "name": ""
+                },
+                "strokeDasharray": null
+              }
+            },
+            "width": 200,
+            "height": 100,
+            "zIndex": 5,
+            "connector": "smooth",
+            "data": {
+              "type": "tm.Flow",
+              "name": "F1: TLS 1.3 Auth/API",
+              "description": "Patient Mobile App ingress over TB-01 (AAL2 passkey auth, booking, EHR read).",
+              "outOfScope": false,
+              "isTrustBoundary": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isBidirectional": false,
+              "isEncrypted": true,
+              "isPublicNetwork": true,
+              "protocol": "HTTPS / TLS 1.3",
+              "threats": [],
+              "trustBoundaryIds": [
+                "tb-01"
+              ]
+            },
+            "labels": [
+              "F1: TLS 1.3 Auth/API"
+            ],
+            "id": "f1",
+            "source": {
+              "cell": "ext-1"
+            },
+            "target": {
+              "cell": "p1"
+            },
+            "vertices": [
+              {
+                "x": 355,
+                "y": 285
+              }
+            ]
+          },
+          {
+            "position": {
+              "x": -160,
+              "y": 175
+            },
+            "size": {
+              "width": 240,
+              "height": 105
+            },
+            "attrs": {
+              "text": {
+                "text": "EXT-1: Patient\n(Mobile App)"
+              },
+              "body": {
+                "fill": "#dbeafe",
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "2e0a9989-a3ca-41a1-b50a-161ea3bb2a42"
+                },
+                {
+                  "group": "right",
+                  "id": "3b20dda0-60e5-4f6a-9b0c-fb2e67c07a5d"
+                },
+                {
+                  "group": "bottom",
+                  "id": "97fda78c-428a-455a-8dee-9e9527d705ce"
+                },
+                {
+                  "group": "left",
+                  "id": "301cd516-c98f-4b79-8228-3ea1306171a5"
+                }
+              ]
+            },
+            "id": "ext-1",
+            "data": {
+              "type": "tm.Actor",
+              "name": "EXT-1: Patient\n(Mobile App)",
+              "description": "STKH-01 Patients including elderly/low-tech users authenticating via NIST AAL2 synced passkeys/biometrics.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "providesAuthentication": false,
+              "threats": []
+            }
+          },
+          {
+            "position": {
+              "x": -170,
+              "y": 500
+            },
+            "size": {
+              "width": 240,
+              "height": 115
+            },
+            "attrs": {
+              "text": {
+                "text": "EXT-2: Doctor /\nEmergency Clinician\n(Web Portal)"
+              },
+              "body": {
+                "fill": "#dbeafe",
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "86e8a96a-1a69-498a-bf40-72d822181962"
+                },
+                {
+                  "group": "right",
+                  "id": "92ca5ed0-2153-4324-8ddd-a2393d57b5fb"
+                },
+                {
+                  "group": "bottom",
+                  "id": "56f461f7-8942-4fa5-84ee-5e5c38074511"
+                },
+                {
+                  "group": "left",
+                  "id": "849a4600-9edb-4276-8be4-a196102a9138"
+                }
+              ]
+            },
+            "id": "ext-2",
+            "data": {
+              "type": "tm.Actor",
+              "name": "EXT-2: Doctor /\nEmergency Clinician\n(Web Portal)",
+              "description": "STKH-02 Licensed physicians & emergency clinicians authenticating via NIST AAL3 hardware FIDO2 MFA.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "providesAuthentication": false,
+              "threats": []
+            }
+          },
+          {
+            "position": {
+              "x": -170,
+              "y": 812.5
+            },
+            "size": {
+              "width": 240,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "EXT-3: Privacy Officer /\nClinic IT Admin"
+              },
+              "body": {
+                "fill": "#dbeafe",
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "0871118a-913a-4610-8d34-1fff96fcdfc7"
+                },
+                {
+                  "group": "right",
+                  "id": "47f8cfba-2fe1-4878-9332-1bcc0c92fe4b"
+                },
+                {
+                  "group": "bottom",
+                  "id": "28b5182a-44e7-42a9-8b30-3e23798d6a4f"
+                },
+                {
+                  "group": "left",
+                  "id": "df6f326c-c9f6-43ac-8fe6-ead8883a35b3"
+                }
+              ]
+            },
+            "id": "ext-3",
+            "data": {
+              "type": "tm.Actor",
+              "name": "EXT-3: Privacy Officer /\nClinic IT Admin",
+              "description": "STKH-03 Platform ops & HIPAA Privacy Officer receiving <60s Break-Glass alerts and mediating STKH-04 regulatory audit exports.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "providesAuthentication": false,
+              "threats": []
+            }
+          },
+          {
+            "position": {
+              "x": 820,
+              "y": 1345
+            },
+            "size": {
+              "width": 340,
+              "height": 115
+            },
+            "attrs": {
+              "text": {
+                "text": "EXT-4: Amazon Chime SDK\n(BAA Media Plane)"
+              },
+              "body": {
+                "fill": "#dbeafe",
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "30c47b5d-7451-46bc-9d82-1287dcca768d"
+                },
+                {
+                  "group": "right",
+                  "id": "76584f13-ce2a-4fbb-92ae-5d52a7578359"
+                },
+                {
+                  "group": "bottom",
+                  "id": "5255fff6-789a-40de-96b5-d56c4789b853"
+                },
+                {
+                  "group": "left",
+                  "id": "d206ee57-9aca-438b-a49d-7cf34b0a3b9d"
+                }
+              ]
+            },
+            "id": "ext-4",
+            "data": {
+              "type": "tm.Actor",
+              "name": "EXT-4: Amazon Chime SDK\n(BAA Media Plane)",
+              "description": "HIPAA BAA-covered real-time WebRTC video/audio service with DTLS-SRTP AES-256 media encryption and Tier-3 audio/PSTN fallback.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "providesAuthentication": false,
+              "threats": [
+                {
+                  "id": "TM-18",
+                  "number": 18,
+                  "title": "TM-18: Video Media Plane Outage or Low-Bandwidth Drop Interrupting Consultation",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "Trust Boundary: TB-04 | Inherent L=3, I=2, Score=6 (Medium) | Linked MUC-09, CR-02. Degradation of the external WebRTC video media plane or poor elderly-patient home bandwidth could disrupt live clinical consultations.",
+                  "mitigation": "REQ-14 (ADR-05): Tier-3 Graceful Degradation automatically downgrades HD video to audio-only WebRTC or issues a one-tap PSTN dial-in bridge while keeping Tier 1 EHR and e-Rx uninterrupted.",
+                  "modelType": "STRIDE",
+                  "score": "3x2=6",
+                  "new": false
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 1955,
+              "y": 745
+            },
+            "size": {
+              "width": 300,
+              "height": 115
+            },
+            "attrs": {
+              "text": {
+                "text": "EXT-5: External\nPharmacy API\n(mTLS)"
+              },
+              "body": {
+                "fill": "#fce7f3",
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "actor",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "4389c7c1-169f-46a9-ad14-93f0305f93c5"
+                },
+                {
+                  "group": "right",
+                  "id": "06ad32a3-bed9-4660-9794-ebb8f0aadc86"
+                },
+                {
+                  "group": "bottom",
+                  "id": "a799e0be-436c-42fa-af0f-97e78d302383"
+                },
+                {
+                  "group": "left",
+                  "id": "f1a40ea4-616a-4e88-a454-329744632e02"
+                }
+              ]
+            },
+            "id": "ext-5",
+            "data": {
+              "type": "tm.Actor",
+              "name": "EXT-5: External\nPharmacy API\n(mTLS)",
+              "description": "STKH-04 External dispensing pharmacy FHIR/REST partner authenticating via mTLS and verifying ECDSA P-256 e-Prescription signatures.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "providesAuthentication": false,
+              "threats": [
+                {
+                  "id": "TM-20",
+                  "number": 20,
+                  "title": "TM-20: Rogue Pharmacy Endpoint Impersonation Harvesting e-Prescriptions",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Spoofing",
+                  "description": "Trust Boundary: TB-05 | Inherent L=2, I=4, Score=8 (Medium) | Linked MUC-06. An attacker spoofing or DNS-hijacking an external pharmacy API endpoint could capture patient medication ePHI or acknowledge fraudulent dispenses.",
+                  "mitigation": "REQ-07, REQ-10, REQ-15: Enforce strict Mutual TLS (TLS 1.3) with pinned partner CA/server certificate validation, auto-rotated client certs from DS4, and verifiable dispensing ACKs logged to DS3 WORM.",
+                  "modelType": "STRIDE",
+                  "score": "2x4=8",
+                  "new": false
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 435,
+              "y": 365
+            },
+            "size": {
+              "width": 270,
+              "height": 165
+            },
+            "attrs": {
+              "text": {
+                "text": "P1: CloudFront /\nWAF & API\nGateway"
+              },
+              "body": {
+                "fill": "#ffffff",
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "4c794db3-34a8-46e2-b057-5acc761cda8c"
+                },
+                {
+                  "group": "right",
+                  "id": "4c437539-fb1d-42a9-a131-51f9031804a7"
+                },
+                {
+                  "group": "bottom",
+                  "id": "56ca9895-7bb4-4b13-83b3-d2bec0454f7f"
+                },
+                {
+                  "group": "left",
+                  "id": "f013e7f9-7a8f-4de0-896d-30a26e1e3940"
+                }
+              ]
+            },
+            "id": "p1",
+            "data": {
+              "type": "tm.Process",
+              "name": "P1: CloudFront /\nWAF & API\nGateway",
+              "description": "Cloud edge TLS 1.3 termination, AWS WAF OWASP CRS, rate throttling, JWT authorizer, and OpenAPI schema allowlist enforcement.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "privilegeLevel": "Edge Mediator",
+              "isWebApplication": true,
+              "threats": [
+                {
+                  "id": "TM-03",
+                  "number": 3,
+                  "title": "TM-03: Volumetric / App-Layer DoS & Serverless Budget Exhaustion",
+                  "status": "Mitigated",
+                  "severity": "Critical",
+                  "type": "Denial of service",
+                  "description": "Trust Boundary: TB-01 | Inherent L=4, I=4, Score=16 (Critical) | Linked MUC-09, CR-02. Botnet floods public API and video provisioning endpoints to deny clinical care and cause runaway serverless/Chime SDK cloud billing ('denial-of-wallet') above the $250-$400/month cap.",
+                  "mitigation": "REQ-13, REQ-14 (ADR-05): CloudFront + AWS WAF rate-based/IP-reputation rules, API Gateway burst/steady-state usage plans, Lambda concurrency caps, billing alarms, and 3-tier graceful degradation.",
+                  "modelType": "STRIDE",
+                  "score": "4x4=16",
+                  "new": false
+                },
+                {
+                  "id": "TM-05",
+                  "number": 5,
+                  "title": "TM-05: API Parameter Tampering, Mass Assignment & Edge Injection",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Trust Boundary: TB-01 | Inherent L=3, I=4, Score=12 (High) | Linked MUC-07. Malicious payloads inject unexpected JSON fields (mass assignment), SQLi fragments, or XSS vectors into public API endpoints.",
+                  "mitigation": "REQ-12, REQ-13 (ADR-02, ADR-05): Strict OpenAPI/JSON Schema allowlist validation at API Gateway (additionalProperties: false), AWS WAF OWASP SQLi/XSS managed rule sets, CSP headers, and parameterized backend queries.",
+                  "modelType": "STRIDE",
+                  "score": "3x4=12",
+                  "new": false
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 435,
+              "y": 785
+            },
+            "size": {
+              "width": 270,
+              "height": 165
+            },
+            "attrs": {
+              "text": {
+                "text": "P2: Identity & Auth\nService\n(Amazon Cognito)"
+              },
+              "body": {
+                "fill": "#ffffff",
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "26e38b22-48e6-476e-bcbc-f49cfb156b5f"
+                },
+                {
+                  "group": "right",
+                  "id": "6c5e97f2-e47a-4ca5-8574-39d8cd100bf2"
+                },
+                {
+                  "group": "bottom",
+                  "id": "a4ba7a7d-48f9-4a18-b733-70527bd5de13"
+                },
+                {
+                  "group": "left",
+                  "id": "266b6e59-ea7c-494f-bcd9-51a022769acf"
+                }
+              ]
+            },
+            "id": "p2",
+            "data": {
+              "type": "tm.Process",
+              "name": "P2: Identity & Auth\nService\n(Amazon Cognito)",
+              "description": "Managed IdP implementing NIST AAL2 synced passkeys/fallback for patients, AAL3 hardware WebAuthn MFA for clinicians/admins, and scoped JWT issuance.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "privilegeLevel": "Identity Provider",
+              "isWebApplication": true,
+              "threats": [
+                {
+                  "id": "TM-01",
+                  "number": 1,
+                  "title": "TM-01: Elderly Patient Account Takeover via Credential Stuffing or OTP Phishing",
+                  "status": "Mitigated",
+                  "severity": "Critical",
+                  "type": "Spoofing",
+                  "description": "Trust Boundary: TB-01 | Inherent L=4, I=4, Score=16 (Critical) | Linked MUC-01, CR-03. Attacker targets elderly patients via credential stuffing or social-engineered login/recovery flows to hijack patient EHR access.",
+                  "mitigation": "REQ-01, REQ-03, REQ-13: NIST AAL2 synced passkeys/biometrics eliminate passwords for routine logins; fallback recovery enforces <=5 attempts/15 min rate limit, progressive lockout, and 15-min JWT TTL.",
+                  "modelType": "STRIDE",
+                  "score": "4x4=16",
+                  "new": false
+                },
+                {
+                  "id": "TM-02",
+                  "number": 2,
+                  "title": "TM-02: Clinician Portal Account Takeover via AiTM Phishing or Session Hijack",
+                  "status": "Mitigated",
+                  "severity": "Critical",
+                  "type": "Spoofing",
+                  "description": "Trust Boundary: TB-01 | Inherent L=4, I=5, Score=20 (Critical) | Linked MUC-02, CR-03. Adversary-in-the-Middle phishing proxy or token theft compromises a physician account with broad multi-patient EHR and prescribing authority.",
+                  "mitigation": "REQ-02, REQ-03, REQ-07: Enforce phishing-resistant NIST AAL3 hardware FIDO2/WebAuthn authenticators (origin-bound), TLS 1.3 + HSTS, 15-min JWTs, and immediate server-side revocation.",
+                  "modelType": "STRIDE",
+                  "score": "4x5=20",
+                  "new": false
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 920,
+              "y": 150
+            },
+            "size": {
+              "width": 275,
+              "height": 155
+            },
+            "attrs": {
+              "text": {
+                "text": "P3: Appointment &\nNotification\nService"
+              },
+              "body": {
+                "fill": "#ffffff",
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "6dc4a8b2-72c3-4d08-958f-3bc691f9c830"
+                },
+                {
+                  "group": "right",
+                  "id": "cea83ad7-8326-4208-bf26-a13b32d389d6"
+                },
+                {
+                  "group": "bottom",
+                  "id": "96f75a10-492d-4318-8f43-737326d3151c"
+                },
+                {
+                  "group": "left",
+                  "id": "762ea679-c58a-4f36-8ca7-9011eefb6bb8"
+                }
+              ]
+            },
+            "id": "p3",
+            "data": {
+              "type": "tm.Process",
+              "name": "P3: Appointment &\nNotification\nService",
+              "description": "Multi-AZ serverless appointment booking, triage routing, care-team linking, and zero-ePHI push/SMS notifications.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "privilegeLevel": "Private App Microservice",
+              "isWebApplication": false,
+              "threats": [
+                {
+                  "id": "TM-10",
+                  "number": 10,
+                  "title": "TM-10: Appointment Traffic Spike Cascading into Tier 1 EHR Availability",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "Trust Boundary: TB-02 | Inherent L=3, I=3, Score=9 (Medium) | Linked MUC-09, CR-02. Unbounded scheduling retries or notification backlogs could exhaust shared compute or RDS connections, impacting Tier 1 EHR & Break-Glass.",
+                  "mitigation": "REQ-13, REQ-14 (ADR-05): Isolate Tier 2 scheduling concurrency via separate Lambda reserved pools and SQS DLQ buffering so Tier 1 EHR (P4) and e-Rx (P5) retain guaranteed capacity and DB connection pools.",
+                  "modelType": "STRIDE",
+                  "score": "3x3=9",
+                  "new": false
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 920,
+              "y": 395
+            },
+            "size": {
+              "width": 275,
+              "height": 165
+            },
+            "attrs": {
+              "text": {
+                "text": "P4: EHR &\nBreak-Glass\nOverride Service"
+              },
+              "body": {
+                "fill": "#ffffff",
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "47c6d495-d396-4416-a905-cd524ceccd99"
+                },
+                {
+                  "group": "right",
+                  "id": "e8eb7ae1-158a-4998-b3f8-03ad7aaa82bf"
+                },
+                {
+                  "group": "bottom",
+                  "id": "e6f1a061-c52c-444c-96f7-0405ffec21a5"
+                },
+                {
+                  "group": "left",
+                  "id": "88d7e2c4-5a5c-4729-9f3f-5da65847d183"
+                }
+              ]
+            },
+            "id": "p4",
+            "data": {
+              "type": "tm.Process",
+              "name": "P4: EHR &\nBreak-Glass\nOverride Service",
+              "description": "Multi-AZ Tier 1 EHR microservice enforcing RBAC/ABAC least privilege, controlled Break-Glass workflow, fail-closed WORM writes, and <60s Privacy Officer alerts.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "privilegeLevel": "Private App Microservice (ePHI)",
+              "isWebApplication": false,
+              "threats": [
+                {
+                  "id": "TM-06",
+                  "number": 6,
+                  "title": "TM-06: Cross-Patient EHR Snooping via BOLA / IDOR",
+                  "status": "Mitigated",
+                  "severity": "Critical",
+                  "type": "Elevation of privilege",
+                  "description": "Trust Boundary: TB-02 | Inherent L=4, I=5, Score=20 (Critical) | Linked MUC-03, CR-01. Authenticated clinician or patient substitutes another patient_id in EHR API calls to view or alter records outside their authorized care relationship.",
+                  "mitigation": "REQ-04, REQ-06, REQ-11: Server-side default-deny RBAC+ABAC checks ownership or active care-team assignment in DS1 on every request; repeated 403s (>=5 in 5m) trigger <60s Privacy Officer alert and WORM logging.",
+                  "modelType": "STRIDE",
+                  "score": "4x5=20",
+                  "new": false
+                },
+                {
+                  "id": "TM-07",
+                  "number": 7,
+                  "title": "TM-07: Abuse of Emergency Break-Glass Override for Non-Emergency Lookup",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "Trust Boundary: TB-02 | Inherent L=3, I=5, Score=15 (High) | Linked MUC-04, CR-01. Malicious clinician invokes Break-Glass without a genuine medical emergency to view a VIP, colleague, or family member's EHR.",
+                  "mitigation": "REQ-05, REQ-06, REQ-11: Mandatory structured reason code + fresh NIST AAL3 hardware key touch + fail-closed synchronous S3 WORM log + <60s Privacy Officer alert + 30-min single-patient read-only JWT.",
+                  "modelType": "STRIDE",
+                  "score": "3x5=15",
+                  "new": false
+                },
+                {
+                  "id": "TM-08",
+                  "number": 8,
+                  "title": "TM-08: Repudiation of Break-Glass Override or Audit-Bypass Race Condition",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Repudiation",
+                  "description": "Trust Boundary: TB-02 | Inherent L=3, I=4, Score=12 (High) | Linked MUC-04, CR-01. Clinician attempts to trigger emergency JWT minting while S3 logging is degraded or later denies initiating the override.",
+                  "mitigation": "REQ-05, REQ-11: Strict fail-closed execution gate blocks F9 until DS3 synchronous PutObject returns HTTP 200 + Compliance Lock ETag; JWT embeds audit_etag and hardware FIDO2 attestation.",
+                  "modelType": "STRIDE",
+                  "score": "3x4=12",
+                  "new": false
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 920,
+              "y": 695
+            },
+            "size": {
+              "width": 275,
+              "height": 165
+            },
+            "attrs": {
+              "text": {
+                "text": "P5: e-Prescription\nService\n(Clark-Wilson TP)"
+              },
+              "body": {
+                "fill": "#ffffff",
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "8cc3dbe0-26f1-49cd-947f-97469b944113"
+                },
+                {
+                  "group": "right",
+                  "id": "eac24a15-c42a-4cff-9b77-3751cff9c363"
+                },
+                {
+                  "group": "bottom",
+                  "id": "bf733ede-4719-4590-bf04-a47f94002df1"
+                },
+                {
+                  "group": "left",
+                  "id": "bc09e6b6-f77a-4bad-8f03-1d46a368f337"
+                }
+              ]
+            },
+            "id": "p5",
+            "data": {
+              "type": "tm.Process",
+              "name": "P5: e-Prescription\nService\n(Clark-Wilson TP)",
+              "description": "Clark-Wilson Transformation Procedure constructing prescription CDIs, signing via KMS ECDSA P-256, enforcing single-dispense anti-replay, and dispatching via mTLS.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "privilegeLevel": "Private App Microservice (e-Rx)",
+              "isWebApplication": false,
+              "threats": [
+                {
+                  "id": "TM-09",
+                  "number": 9,
+                  "title": "TM-09: Unauthorized Forgery or Role Bypass in e-Prescription Issuance",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Trust Boundary: TB-02 | Inherent L=2, I=5, Score=10 (High) | Linked MUC-06. Non-prescribing user or compromised Break-Glass session attempts to forge or submit controlled-substance prescriptions.",
+                  "mitigation": "REQ-02, REQ-05, REQ-10, REQ-12: Break-Glass tokens are strictly read-only; P5 Clark-Wilson TP enforces verified AAL3 clinician NPI/DEA claims before invoking KMS ECDSA P-256 signing.",
+                  "modelType": "STRIDE",
+                  "score": "2x5=10",
+                  "new": false
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 920,
+              "y": 990
+            },
+            "size": {
+              "width": 275,
+              "height": 155
+            },
+            "attrs": {
+              "text": {
+                "text": "P6: Video Session\nBroker\nService"
+              },
+              "body": {
+                "fill": "#ffffff",
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "process",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "341afa0d-07b8-40bb-8dce-f3520e943332"
+                },
+                {
+                  "group": "right",
+                  "id": "4f9a9a7c-2761-439b-8981-2166dfc872de"
+                },
+                {
+                  "group": "bottom",
+                  "id": "c8175c0d-ee03-49f7-8206-d224969a3137"
+                },
+                {
+                  "group": "left",
+                  "id": "6484aa3e-f10e-43ec-8513-13d399506d86"
+                }
+              ]
+            },
+            "id": "p6",
+            "data": {
+              "type": "tm.Process",
+              "name": "P6: Video Session\nBroker\nService",
+              "description": "Provisions ephemeral Chime SDK consultation rooms bound to scheduled appointments, mints single-session join tokens, and coordinates Tier-3 audio/PSTN fallback.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "privilegeLevel": "Private App Microservice",
+              "isWebApplication": false,
+              "threats": [
+                {
+                  "id": "TM-16",
+                  "number": 16,
+                  "title": "TM-16: Unauthorized Video Room Hijacking via Token Replay or Guessing",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Spoofing",
+                  "description": "Trust Boundary: TB-04 | Inherent L=3, I=4, Score=12 (High) | Linked MUC-05. Unauthorized third party guesses, reuses, or intercepts a Chime meeting link/join token to silently join a confidential patient-doctor consultation.",
+                  "mitigation": "REQ-08, REQ-03: Ephemeral room IDs, single-session attendee join tokens cryptographically bound to appointment_id and authenticated JWT sub, and immediate server-side room teardown on consultation end.",
+                  "modelType": "STRIDE",
+                  "score": "3x4=12",
+                  "new": false
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 1415,
+              "y": 165
+            },
+            "size": {
+              "width": 355,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "DS1: RDS PostgreSQL\n(Multi-AZ)"
+              },
+              "body": {
+                "fill": "#fef3c7",
+                "stroke": "#b45309",
+                "strokeWidth": 2
+              },
+              "topLine": {
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "3c62a2d3-6261-4c30-bf11-696c62aa460e"
+                },
+                {
+                  "group": "right",
+                  "id": "16dadd59-29d0-4dae-91ff-ac9218e08991"
+                },
+                {
+                  "group": "bottom",
+                  "id": "040d2a78-03e2-4e66-851b-d406b93602a5"
+                },
+                {
+                  "group": "left",
+                  "id": "442f6d1a-23be-4530-bcdf-50a78a1d6810"
+                }
+              ]
+            },
+            "id": "ds1",
+            "data": {
+              "type": "tm.Store",
+              "name": "DS1: RDS PostgreSQL\n(Multi-AZ)",
+              "description": "Encrypted relational store for longitudinal EHR, appointments, care-team links, and e-Prescription state machine. Synchronous Multi-AZ standby (<=60s failover), zero public IP.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isALog": false,
+              "storesCredentials": false,
+              "isEncrypted": true,
+              "isSigned": false,
+              "threats": [
+                {
+                  "id": "TM-11",
+                  "number": 11,
+                  "title": "TM-11: Bulk ePHI Exfiltration via DB Snapshot Abuse or SQL Injection",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "Trust Boundary: TB-03 | Inherent L=3, I=5, Score=15 (High) | Linked MUC-07, MUC-08. Attacker exploits SQL injection or rogue admin exports an RDS snapshot to extract >=500 patient EHR records.",
+                  "mitigation": "REQ-09, REQ-12, REQ-15: Isolated subnet (no internet route), 100% parameterized SQL, KMS CMK AES-256 encryption on DB & snapshots, KMS policy barring IT Admins from kms:Decrypt, and 30-day Secrets Manager rotation.",
+                  "modelType": "STRIDE",
+                  "score": "3x5=15",
+                  "new": false
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 1415,
+              "y": 390
+            },
+            "size": {
+              "width": 355,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "DS2: S3 ePHI\nAttachments Bucket"
+              },
+              "body": {
+                "fill": "#fef3c7",
+                "stroke": "#b45309",
+                "strokeWidth": 2
+              },
+              "topLine": {
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "59e0601f-bad0-408e-9571-1c3d93b7ea2f"
+                },
+                {
+                  "group": "right",
+                  "id": "bd1d0695-9d29-4260-b378-8874d687ec02"
+                },
+                {
+                  "group": "bottom",
+                  "id": "f0c8a47e-9074-40ef-801c-5d7af49a26e6"
+                },
+                {
+                  "group": "left",
+                  "id": "548026c5-5249-427b-b4c7-0504bdf44e73"
+                }
+              ]
+            },
+            "id": "ds2",
+            "data": {
+              "type": "tm.Store",
+              "name": "DS2: S3 ePHI\nAttachments Bucket",
+              "description": "KMS CMK-encrypted S3 bucket for lab and imaging PDFs accessed via S3 VPC Gateway Endpoint with Block Public Access and pre-write malware scanning.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isALog": false,
+              "storesCredentials": false,
+              "isEncrypted": true,
+              "isSigned": false,
+              "threats": [
+                {
+                  "id": "TM-12",
+                  "number": 12,
+                  "title": "TM-12: Malicious EHR Attachment Upload (Stored XSS / Polyglot Malware)",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Trust Boundary: TB-03 | Inherent L=3, I=4, Score=12 (High) | Linked MUC-07. Attacker uploads a crafted PDF/HTML polyglot or malware disguised as a lab report to execute scripts in the Doctor Web Portal or infect clinician endpoints.",
+                  "mitigation": "REQ-09, REQ-12: Strict MIME/magic-byte verification, pre-persistence malware scanning, KMS CMK encryption, Block Public Access, strict CSP, and forced Content-Disposition: attachment headers.",
+                  "modelType": "STRIDE",
+                  "score": "3x4=12",
+                  "new": false
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 1415,
+              "y": 600
+            },
+            "size": {
+              "width": 355,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "DS3: S3 Object Lock\nAudit Vault (WORM)"
+              },
+              "body": {
+                "fill": "#fee2e2",
+                "stroke": "#991b1b",
+                "strokeWidth": 2
+              },
+              "topLine": {
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "612904b1-cebf-4bee-8a88-27c843d6a53d"
+                },
+                {
+                  "group": "right",
+                  "id": "8f168c9a-4dec-4309-adc8-f60ea08936f5"
+                },
+                {
+                  "group": "bottom",
+                  "id": "a29b99db-79e8-42a7-898b-1ac1beda1972"
+                },
+                {
+                  "group": "left",
+                  "id": "9849f256-8ae2-48a2-8899-f54bc95fa763"
+                }
+              ]
+            },
+            "id": "ds3",
+            "data": {
+              "type": "tm.Store",
+              "name": "DS3: S3 Object Lock\nAudit Vault (WORM)",
+              "description": "6-Year Compliance Mode WORM bucket storing hash-chained HIPAA audit logs and fail-closed synchronous Break-Glass override proofs.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isALog": true,
+              "storesCredentials": false,
+              "isEncrypted": true,
+              "isSigned": true,
+              "threats": [
+                {
+                  "id": "TM-13",
+                  "number": 13,
+                  "title": "TM-13: Rogue IT Admin Deleting or Altering 6-Year HIPAA Audit Logs",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Repudiation",
+                  "description": "Trust Boundary: TB-03 | Inherent L=2, I=5, Score=10 (High) | Linked MUC-08. Privileged IT administrator attempts to delete, overwrite, or shorten retention on audit trails to hide unauthorized ePHI access prior to HHS/OCR inspection.",
+                  "mitigation": "REQ-06, REQ-11, REQ-15: S3 Object Lock in Compliance Mode (non-deletable even by AWS root for 6 years), cryptographic SHA-256 hash chaining, IAM segregation of duties, and GuardDuty tamper alerts.",
+                  "modelType": "STRIDE",
+                  "score": "2x5=10",
+                  "new": false
+                }
+              ]
+            }
+          },
+          {
+            "position": {
+              "x": 1415,
+              "y": 985
+            },
+            "size": {
+              "width": 355,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "DS4: AWS KMS &\nSecrets Manager"
+              },
+              "body": {
+                "fill": "#fef3c7",
+                "stroke": "#b45309",
+                "strokeWidth": 2
+              },
+              "topLine": {
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              },
+              "bottomLine": {
+                "strokeWidth": 1.5,
+                "strokeDasharray": null
+              }
+            },
+            "visible": true,
+            "shape": "store",
+            "zIndex": 10,
+            "ports": {
+              "groups": {
+                "top": {
+                  "position": "top",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "position": "right",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "bottom": {
+                  "position": "bottom",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                },
+                "left": {
+                  "position": "left",
+                  "attrs": {
+                    "circle": {
+                      "r": 4,
+                      "magnet": true,
+                      "stroke": "#5F95FF",
+                      "strokeWidth": 1,
+                      "fill": "#fff",
+                      "style": {
+                        "visibility": "hidden"
+                      }
+                    }
+                  }
+                }
+              },
+              "items": [
+                {
+                  "group": "top",
+                  "id": "258dbd5b-4631-416b-b4b1-3eaa7f7f2afc"
+                },
+                {
+                  "group": "right",
+                  "id": "a97d3c3f-d8bf-4c3c-b01c-c12e6b27a82d"
+                },
+                {
+                  "group": "bottom",
+                  "id": "ac917a4e-b6ef-4325-abd6-9d598718954b"
+                },
+                {
+                  "group": "left",
+                  "id": "ab68b029-1358-4885-9202-c1e38eca55ff"
+                }
+              ]
+            },
+            "id": "ds4",
+            "data": {
+              "type": "tm.Store",
+              "name": "DS4: AWS KMS &\nSecrets Manager",
+              "description": "Dedicated Customer-Managed Keys (EHR AES-256, S3 AES-256, e-Rx ECDSA P-256) with annual rotation and Secrets Manager 30-day DB/mTLS rotation.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "isALog": false,
+              "storesCredentials": true,
+              "isEncrypted": true,
+              "isSigned": true,
+              "threats": [
+                {
+                  "id": "TM-14",
+                  "number": 14,
+                  "title": "TM-14: Over-Privileged IAM Role or Static Secret Compromise",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "Trust Boundary: TB-03 | Inherent L=2, I=5, Score=10 (High) | Linked MUC-08. Compromised microservice or admin credential misuses KMS signing/decryption keys or leaked database secrets across clinical boundaries.",
+                  "mitigation": "REQ-09, REQ-15: Single-purpose least-privilege IAM roles per microservice, KMS key policies scoping ECDSA signing strictly to P5 and ePHI decrypt to P4 (ExplicitDeny IT Admins), zero hardcoded secrets, 30-day rotation.",
+                  "modelType": "STRIDE",
+                  "score": "2x5=10",
+                  "new": false
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "diagramTop": 1,
+    "reviewer": "Privacy Officer & Clinical Security Board",
+    "threatTop": 20
+  }
+}

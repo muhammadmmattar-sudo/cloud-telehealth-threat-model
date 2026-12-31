@@ -1,0 +1,108 @@
+<mxfile host="app.diagrams.net" modified="2026-12-27T10:28:00.000Z" agent="Antigravity-SSDD" version="24.7.17" type="device">
+  <diagram id="break-glass-sequence-v2" name="CR-01 Break-Glass Emergency Sequence">
+    <mxGraphModel dx="2600" dy="1820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2500" pageHeight="1780" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TITLE BANNER (LIGHT PASTEL + DARK TEXT) -->
+        <mxCell id="seq-title" value="CR-01: Controlled Break-Glass Emergency Override — UML Sequence Diagram (Complete Mediation via API Gateway P1)&#xa;Reason Code &#8594; NIST AAL3 Step-Up MFA &#8594; Fail-Closed Synchronous S3 WORM Write &#8594; Parallel &lt;60s Privacy Officer Alert + 30-Min Read-Only Single-Patient JWT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#475569;strokeWidth=2;fontColor=#111827;fontSize=14.5;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="2400" height="72" as="geometry" />
+        </mxCell>
+
+        <!-- LIFELINE HEADERS (7 PARTICIPANTS; EXTRA-WIDE 410px GAP BETWEEN DOCTOR & API GATEWAY FOR ZERO OVERFLOW) -->
+        <mxCell id="ll-doc" value="Doctor / Clinician&#xa;(Web Portal SPA)&#xa;[STKH-02]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#1d4ed8;strokeWidth=2;fontColor=#111827;fontSize=11.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="120" width="210" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="ll-apigw" value="API Gateway &amp; WAF&#xa;[P1 | TB-01]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#dc2626;strokeWidth=2;fontColor=#111827;fontSize=11.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="490" y="120" width="210" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="ll-cog" value="Amazon Cognito IdP&#xa;[P2 | NIST AAL3]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#dc2626;strokeWidth=2;fontColor=#111827;fontSize=11.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="830" y="120" width="210" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="ll-ehr" value="EHR &amp; Break-Glass&#xa;Service [P4 | TB-02]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;fontColor=#111827;fontSize=11.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="120" width="210" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="ll-worm" value="S3 Object Lock WORM&#xa;Audit Vault [DS3]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#991b1b;strokeWidth=2;fontColor=#111827;fontSize=11.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1510" y="120" width="210" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="ll-po" value="Privacy Officer&#xa;Alerting (SNS) [STKH-03]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ede9fe;strokeColor=#6d28d9;strokeWidth=2;fontColor=#111827;fontSize=11.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1850" y="120" width="210" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="ll-rds" value="RDS PostgreSQL EHR&#xa;Multi-AZ [DS1]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=2;fontColor=#111827;fontSize=11.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="2190" y="120" width="210" height="72" as="geometry" />
+        </mxCell>
+
+        <!-- VERTICAL DASHED LIFELINES (CENTERS: 185, 595, 935, 1275, 1615, 1955, 2295) -->
+        <mxCell id="vl-doc" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="185" y="192" as="sourcePoint" /><mxPoint x="185" y="1600" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="vl-apigw" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="595" y="192" as="sourcePoint" /><mxPoint x="595" y="1600" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="vl-cog" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="935" y="192" as="sourcePoint" /><mxPoint x="935" y="1600" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="vl-ehr" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1275" y="192" as="sourcePoint" /><mxPoint x="1275" y="1600" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="vl-worm" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1615" y="192" as="sourcePoint" /><mxPoint x="1615" y="1600" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="vl-po" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1955" y="192" as="sourcePoint" /><mxPoint x="1955" y="1600" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="vl-rds" style="endArrow=none;dashed=1;html=1;strokeColor=#94a3b8;strokeWidth=1.5;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="2295" y="192" as="sourcePoint" /><mxPoint x="2295" y="1600" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- ALT FRAGMENT: FAIL-CLOSED WORM GATE -->
+        <mxCell id="frag-alt" value="alt [Fail-Closed Synchronous WORM Audit Gate — Zero Unaudited Overrides Permitted]" style="shape=umlFrame;whiteSpace=wrap;html=1;width=580;height=28;fillColor=none;strokeColor=#991b1b;strokeWidth=2.5;fontColor=#111827;fontSize=11.5;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="100" y="795" width="2290" height="755" as="geometry" />
+        </mxCell>
+        <mxCell id="frag-fail-lbl" value="[BRANCH A: S3 WORM Write FAILS / Timeout — FAIL-CLOSED ABORT]" style="text;html=1;strokeColor=none;fillColor=#fee2e2;align=left;verticalAlign=middle;whiteSpace=wrap;fontColor=#111827;fontSize=11;fontStyle=1;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="115" y="832" width="460" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="frag-alt-div" style="endArrow=none;dashed=1;html=1;strokeColor=#991b1b;strokeWidth=2;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="100" y="965" as="sourcePoint" /><mxPoint x="2390" y="965" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="frag-ok-lbl" value="[BRANCH B: S3 WORM Write SUCCEEDS (HTTP 200 + Compliance Lock ETag)]" style="text;html=1;strokeColor=none;fillColor=#dcfce7;align=left;verticalAlign=middle;whiteSpace=wrap;fontColor=#111827;fontSize=11;fontStyle=1;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="115" y="978" width="510" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- PAR FRAGMENT INSIDE BRANCH B -->
+        <mxCell id="frag-par" value="par [Parallel Alerting &amp; Scoped Token Issuance]" style="shape=umlFrame;whiteSpace=wrap;html=1;width=360;height=26;fillColor=none;strokeColor=#6d28d9;strokeWidth=2;dashed=1;fontColor=#111827;fontSize=11;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="850" y="1025" width="1200" height="175" as="geometry" />
+        </mxCell>
+
+        <!-- STEPS 1 & 2: COMPLETE MEDIATION THROUGH API GATEWAY P1 (NO DIRECT BYPASS TO P4) -->
+        <mxCell id="m1a" value="1a. GET /ehr/{patient_id} (Standard AAL3 JWT)" style="endArrow=classic;html=1;strokeColor=#1e40af;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="185" y="240" as="sourcePoint" /><mxPoint x="595" y="240" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m1b" value="1b. JWT Verified -&gt; Proxy GET /ehr/{patient_id}" style="endArrow=classic;html=1;strokeColor=#1e40af;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="595" y="282" as="sourcePoint" /><mxPoint x="1275" y="282" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m2a" value="2a. 403 Forbidden (No Active Care-Team Link)" style="endArrow=open;dashed=1;html=1;strokeColor=#dc2626;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1275" y="330" as="sourcePoint" /><mxPoint x="595" y="330" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m2b" value="2b. 403 Forbidden (Break-Glass Required)" style="endArrow=open;dashed=1;html=1;strokeColor=#dc2626;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="595" y="372" as="sourcePoint" /><mxPoint x="185" y="372" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- STEP 3 & 4: CONCISE LABEL INSIDE 410px GAP (ZERO OVERFLOW PAST DOCTOR LIFELINE) -->
+        <mxCell id="m3" value="3. POST /emergency-access {patient_id, reason_code}" style="endArrow=classic;html=1;strokeColor=#ea580c;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="185" y="438" as="sourcePoint" /><mxPoint x="595" y="438" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m4" value="4. Schema Validated -&gt; Forward Emergency Override Request" style="endArrow=classic;html=1;strokeColor=#ea580c;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="595" y="485" as="sourcePoint" /><mxPoint x="1275" y="485" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- STEPS 5..8: AAL3 STEP-UP & SYNCHRONOUS WORM WRITE -->
+        <mxCell id="m5" value="5. Initiate Fresh NIST AAL3 Hardware FIDO2 Step-Up Challenge" style="endArrow=classic;html=1;strokeColor=#dc2626;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1275" y="548" as="sourcePoint" /><mxPoint x="935" y="548" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m6" value="6. WebAuthn Hardware Key Prompt &#8596; Physical FIDO2 Touch &amp; Attestation" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#dc2626;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="185" y="605" as="sourcePoint" /><mxPoint x="935" y="605" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m7" value="7. Verified AAL3 Step-Up Assertion (auth_time &lt; 60s)" style="endArrow=open;dashed=1;html=1;strokeColor=#15803d;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="935" y="662" as="sourcePoint" /><mxPoint x="1275" y="662" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m8" value="8. SYNCHRONOUS PutObject (Hash-Chained JSON + 6-Yr Compliance Object Lock)" style="endArrow=classic;html=1;strokeColor=#991b1b;strokeWidth=2.5;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1275" y="732" as="sourcePoint" /><mxPoint x="1615" y="732" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- BRANCH A: FAIL CLOSED (ROUTED VIA P1) -->
+        <mxCell id="m9a" value="9a. S3 Error / Timeout / Lock Rejected" style="endArrow=open;dashed=1;html=1;strokeColor=#dc2626;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1615" y="880" as="sourcePoint" /><mxPoint x="1275" y="880" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m10a" value="10a. ABORT: 503 Service Unavailable (0 JWTs Minted)" style="endArrow=open;dashed=1;html=1;strokeColor=#dc2626;strokeWidth=2.5;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1275" y="918" as="sourcePoint" /><mxPoint x="595" y="918" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m10a2" value="10a-2. 503 Fail-Closed (0 ePHI Returned)" style="endArrow=open;dashed=1;html=1;strokeColor=#dc2626;strokeWidth=2.5;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="595" y="948" as="sourcePoint" /><mxPoint x="185" y="948" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- BRANCH B: PARALLEL ALERT + SCOPED JWT -->
+        <mxCell id="m9b" value="9b. HTTP 200 OK + Immutable WORM ETag" style="endArrow=open;dashed=1;html=1;strokeColor=#15803d;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1615" y="1002" as="sourcePoint" /><mxPoint x="1275" y="1002" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m10b" value="10b-1. [PAR] Publish High-Priority Break-Glass Alert (&lt;60s SLA: Actor, Patient, Reason, WORM ETag)" style="endArrow=classic;html=1;strokeColor=#6d28d9;strokeWidth=2.5;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1275" y="1082" as="sourcePoint" /><mxPoint x="1955" y="1082" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m10c" value="10b-2. [PAR] Mint 30-Min Single-Patient Read-Only JWT" style="endArrow=classic;html=1;strokeColor=#ea580c;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1275" y="1128" as="sourcePoint" /><mxPoint x="935" y="1128" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m10d" value="10b-3. Return JWT (scope=break-glass:read:patient:{id}, exp=+1800s)" style="endArrow=open;dashed=1;html=1;strokeColor=#15803d;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="935" y="1175" as="sourcePoint" /><mxPoint x="1275" y="1175" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- STEPS 11..14: SCOPED READ-ONLY EHR RETRIEVAL MEDIATED THROUGH API GATEWAY P1 -->
+        <mxCell id="m11a" value="11a. Return 30-Min Read-Only Break-Glass JWT" style="endArrow=open;dashed=1;html=1;strokeColor=#15803d;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1275" y="1238" as="sourcePoint" /><mxPoint x="595" y="1238" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m11b" value="11b. Deliver 30-Min Read-Only JWT" style="endArrow=open;dashed=1;html=1;strokeColor=#15803d;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="595" y="1274" as="sourcePoint" /><mxPoint x="185" y="1274" as="targetPoint" /></mxGeometry></mxCell>
+
+        <mxCell id="m12a" value="12a. GET /ehr/{patient_id} (Bearer Break-Glass JWT)" style="endArrow=classic;html=1;strokeColor=#1e40af;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="185" y="1325" as="sourcePoint" /><mxPoint x="595" y="1325" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m12b" value="12b. Verify Signature/TTL/Read-Only Scope -&gt; Proxy GET" style="endArrow=classic;html=1;strokeColor=#1e40af;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="595" y="1368" as="sourcePoint" /><mxPoint x="1275" y="1368" as="targetPoint" /></mxGeometry></mxCell>
+
+        <mxCell id="m13" value="13. Parameterized SELECT EHR (Single patient_id, KMS Decrypted)" style="endArrow=classic;startArrow=classic;html=1;strokeColor=#b45309;strokeWidth=2;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1275" y="1418" as="sourcePoint" /><mxPoint x="2295" y="1418" as="targetPoint" /></mxGeometry></mxCell>
+
+        <mxCell id="m14a" value="14a. 200 OK — Read-Only Emergency EHR Chart" style="endArrow=open;dashed=1;html=1;strokeColor=#15803d;strokeWidth=2.5;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1275" y="1472" as="sourcePoint" /><mxPoint x="595" y="1472" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m14b" value="14b. 200 OK — Chart (Writes/2nd Patient=403; Exp 30m)" style="endArrow=open;dashed=1;html=1;strokeColor=#15803d;strokeWidth=2.5;fontSize=10.5;fontStyle=1;labelBackgroundColor=#ffffff;fontColor=#111827;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="595" y="1518" as="sourcePoint" /><mxPoint x="185" y="1518" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- GUARDRAILS FOOTER NOTE -->
+        <mxCell id="seq-note" value="Hard Security Invariants (CR-01 / REQ-05 / REQ-06 / REQ-11 / SDP-04):   1) Every client call mediated by API Gateway P1   |   2) Zero ePHI released without S3 WORM Compliance ETag   |   3) Single-patient read-only scope (Writes or 2nd patient_id = 403 + alert)   |   4) Non-renewable 30-min TTL &amp; &lt;60s Privacy Officer alert." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#475569;strokeWidth=1.5;fontColor=#111827;fontSize=11.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1635" width="2400" height="62" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
